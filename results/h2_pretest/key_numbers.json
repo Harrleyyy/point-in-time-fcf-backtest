@@ -1,0 +1,32 @@
+{
+  "US, value = cash-flow/price (registered main)": {
+    "passes": true,
+    "ir_value": 0.19876943280306322,
+    "ir_combination": 0.4734011563360163,
+    "ir_diff_90ci": [
+      0.09558591227320648,
+      0.45015863907857967
+    ],
+    "p_diff_positive": 0.9954
+  },
+  "US, value = book/market (comparison)": {
+    "passes": true,
+    "ir_value": 0.260519509591194,
+    "ir_combination": 0.5808936289566602,
+    "ir_diff_90ci": [
+      0.1442400678663792,
+      0.509490201879611
+    ],
+    "p_diff_positive": 0.9992
+  },
+  "Developed ex US, value = book/market": {
+    "passes": true,
+    "ir_value": 0.3522649360353047,
+    "ir_combination": 0.561600438034329,
+    "ir_diff_90ci": [
+      -0.15134021179678608,
+      0.6273073993390442
+    ],
+    "p_diff_positive": 0.8322
+  }
+}

@@ -127,6 +127,13 @@ cannot prove. Only paper trading from April 2027 can confirm it.
 
 → [`docs/preregistration/H2.md`](docs/preregistration/H2.md)
 
+**First check passed (factor pre-test on Kenneth French data):** combining value, quality and
+momentum roughly doubles the information ratio versus value alone in the US over 1963–2026
+(0.47 vs. 0.20). Outside the US it points the same way (0.56 vs. 0.35), but not significantly.
+It works mainly by cutting tracking error, not by adding return. In the US the edge has been
+roughly zero since about 2009, so expectations for the 2012–2026 backtest are low.
+→ [`results/h2_pretest/`](results/h2_pretest/)
+
 ## Reproduce
 
 ```bash
@@ -135,7 +142,8 @@ pip install -e ".[dev]"
 echo SEC_USER_AGENT=Your Name your@email.com > .env    # required by the SEC fair-access policy
 python scripts/download_data.py                        # ~15 min: SEC XBRL facts, membership, prices
 python scripts/run_backtest.py --rebuild               # panel, grid search, OOS test -> results/
-pytest                                                 # 16 tests, no network needed
+python scripts/h2_factor_pretest.py                    # H2 factor pre-test on French data
+pytest                                                 # 18 tests, no network needed
 python scripts/live_signal.py                          # current portfolio -> paper_trading/
 ```
 
@@ -156,7 +164,7 @@ src/pitbt/
   backtest.py              daily simulation: next-day execution, costs, FIFO tax lots
   metrics.py               CAGR, drawdown, Newey-West t-stat, block bootstrap
   pipeline.py              builds the signal panel and target portfolios
-scripts/                   download_data.py, run_backtest.py, live_signal.py
+scripts/                   download_data.py, run_backtest.py, live_signal.py, h2_factor_pretest.py
 tests/                     look-ahead, tax, execution and split tests
 results/                   generated tables, figures, RESULTS.md
 docs/                      methodology, the archived look-ahead bug, pre-registrations
