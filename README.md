@@ -117,6 +117,16 @@ Details and all simplifications: [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md).
 
 ![Rolling excess return](results/figures/rolling_excess.png)
 
+## Next: H2, pre-registered before a single run
+
+H1 did not work convincingly, and taxes were the biggest drag. The follow-up hypothesis
+(value + quality + momentum, annual rebalancing with a holding buffer) is **written down and
+committed before any code exists**: exact definitions, three allowed variants, acceptance and
+rejection criteria, and an honest statement of what a backtest on already-seen data can and
+cannot prove. Only paper trading from April 2027 can confirm it.
+
+→ [`docs/preregistration/H2.md`](docs/preregistration/H2.md)
+
 ## Reproduce
 
 ```bash
@@ -149,7 +159,7 @@ src/pitbt/
 scripts/                   download_data.py, run_backtest.py, live_signal.py
 tests/                     look-ahead, tax, execution and split tests
 results/                   generated tables, figures, RESULTS.md
-docs/                      methodology and the archived look-ahead bug
+docs/                      methodology, the archived look-ahead bug, pre-registrations
 ```
 
 ## Kurzfassung (Deutsch)
