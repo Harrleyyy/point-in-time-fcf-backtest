@@ -9,8 +9,8 @@ capital gains tax**, and **significance tests**. Results are reported in EUR aga
 World and against a cheap quality-factor ETF.
 
 **The short answer: no, not convincingly.** After fixing a look-ahead bug that had produced
-spectacular returns, the out-of-sample excess return versus the MSCI World is **+2.4 % p.a.
-(t = 1.00, 95 % CI −3.3 % to +6.9 %)**. That is statistically indistinguishable from zero, and
+spectacular returns, the out-of-sample excess return versus the MSCI World is **+2.3 % p.a.
+(t = 0.98, 95 % CI −3.3 % to +6.9 %)**. That is statistically indistinguishable from zero, and
 close to what simply holding the S&P 500 delivered (+2.0 %). After German tax, the full-period
 advantage shrinks from 3.5 to 0.8 percentage points a year.
 
@@ -25,7 +25,7 @@ Out-of-sample period 2019-01 to 2026-11, EUR, after 10 bp trading costs per side
 
 | | CAGR | Volatility | Max drawdown | Excess vs MSCI World | t-stat |
 |---|---:|---:|---:|---:|---:|
-| **Strategy** (chosen in-sample) | 17.1 % | 19.6 % | −39.4 % | **+2.4 %** | **1.00** |
+| **Strategy** (chosen in-sample) | 17.1 % | 19.6 % | −38.8 % | **+2.3 %** | **0.98** |
 | Universe equal-weight (same data, no selection) | 15.0 % | 16.7 % | −36.8 % | +0.3 % | 0.31 |
 | MSCI World (URTH) | 14.7 % | 14.4 % | −33.3 % | – | – |
 | S&P 500 (SPY) | 16.8 % | 15.3 % | −33.1 % | +2.0 % | 1.97 |
@@ -36,8 +36,8 @@ Full period 2012-07 to 2026-11, EUR 100k start, **after German tax and full liqu
 
 | | Final value | CAGR |
 |---|---:|---:|
-| Strategy, before tax | EUR 897,208 | 16.5 % |
-| **Strategy, after tax** | **EUR 544,357** | **12.5 %** |
+| Strategy, before tax | EUR 897,362 | 16.5 % |
+| **Strategy, after tax** | **EUR 544,406** | **12.5 %** |
 | MSCI World ETF, before tax | EUR 580,341 | 13.0 % |
 | **MSCI World ETF, after tax** | **EUR 491,658** | **11.7 %** |
 
@@ -46,19 +46,19 @@ Full tables, the parameter grid and all numbers: [`results/RESULTS.md`](results/
 
 ### What the numbers say
 
-1. **Not significant.** The out-of-sample t-statistic is 1.00. With 9 tried configurations, the
+1. **Not significant.** The out-of-sample t-statistic is 0.98. With 9 tried configurations, the
    multiple-testing hurdle is t > 2.77 (Bonferroni). Harvey, Liu & Zhu (2016) suggest t > 3.
 2. **Most of the "excess" is a US bet, not stock picking.** The plain S&P 500 beat the MSCI World
    by +2.0 % p.a. in the same period: the MSCI World is ~70 % US, and US stocks outperformed.
    Against its own universe (equal weight, same data) the selection effect is +2.1 % p.a.
-   out-of-sample, with t = 1.24, and with considerably higher volatility (19.6 % vs. 16.7 %).
+   out-of-sample, with t = 1.22, and with considerably higher volatility (19.6 % vs. 16.7 %).
 3. **Taxes eat most of the edge.** The strategy turns over ~31 % of the portfolio per quarter, and
    every sale triggers German tax. The ETF defers all tax until the end and benefits from the
    30 % partial exemption. Before tax: 16.5 % vs. 13.0 % CAGR. After tax: 12.5 % vs. 11.7 %.
 4. **In-sample rankings do not predict out-of-sample rankings.** The configuration chosen
-   in-sample ranks only 5th–6th of 9 out-of-sample. The *worst* in-sample configuration had
-   the *best* out-of-sample result, and the untouched pre-registered baseline beat the
-   "optimised" choice. Parameter tuning added nothing but false confidence.
+   in-sample ranks only 5th of 9 out-of-sample. The untouched pre-registered baseline had the
+   *best* out-of-sample result (+3.5 %), the *worst* in-sample configuration the second best.
+   Parameter tuning added nothing but false confidence.
 5. **The remaining biases point upward** (see below). The true result is probably *worse*
    than shown.
 
@@ -80,7 +80,20 @@ using knowledge of the future.
 after the signal date (`prices.unsplit`, with tests). Returns still use adjusted prices.
 The mirror-image problem was fixed too: after a split, the 10-K share count is pre-split while
 the price is post-split, so share counts are scaled by splits since the filing date
-(`prices.split_factor`). The excess return fell from +11.2 % to +2.4 %. The archived buggy output is in
+(`prices.split_factor`). The excess return fell from +11.2 % to +2.4 %.
+
+### A second data bug, found while building H2
+
+Some XBRL filings report share counts in millions or thousands instead of units (PACCAR's
+2018 10-K: "351.8"; McDonald's from 2024; ConocoPhillips throughout). The market cap is then
+up to a million times too small and the stock looks absurdly cheap: FCF yields of 105,186 in
+the H2 signal panel. The fix (`sec.normalize_share_scale`, `sec.fix_share_scale_with_price`,
+with tests) rescales share counts that are ~300× or more off the company's own median, and
+those implying a market cap below $200m, impossible for an S&P 500 member. The first version of
+the fix was itself wrong: it treated NVIDIA's legitimate 40:1 stock splits as a unit error. A
+test now covers that case. H1 changed only slightly (+2.4 % → +2.3 % out-of-sample); the pre-fix outputs are archived in
+[`docs/bug_share_scale/`](docs/bug_share_scale/). Lesson: always look at the extremes of
+every signal before looking at performance. The archived buggy output is in
 [`docs/bug_split_lookahead/`](docs/bug_split_lookahead/).
 
 ## How look-ahead and overfitting are prevented
@@ -117,13 +130,13 @@ Details and all simplifications: [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md).
 
 ![Rolling excess return](results/figures/rolling_excess.png)
 
-## Next: H2, pre-registered before a single run
+## H2: pre-registered before a single run, then rejected
 
 H1 did not work convincingly, and taxes were the biggest drag. The follow-up hypothesis
 (value + quality + momentum, annual rebalancing with a holding buffer) is **written down and
 committed before any code exists**: exact definitions, three allowed variants, acceptance and
 rejection criteria, and an honest statement of what a backtest on already-seen data can and
-cannot prove. Only paper trading from April 2027 can confirm it.
+cannot prove.
 
 → [`docs/preregistration/H2.md`](docs/preregistration/H2.md)
 
@@ -134,6 +147,20 @@ It works mainly by cutting tracking error, not by adding return. In the US the e
 roughly zero since about 2009, so expectations for the 2012–2026 backtest are low.
 → [`results/h2_pretest/`](results/h2_pretest/)
 
+**Verdict on the single-stock test: H2 is rejected.** Before tax it matched the S&P 500
+(15.2 % vs 15.3 % CAGR) with 7.4 % tracking error. After tax it lost to the quality ETF QUAL
+(11.4 % vs 13.3 %). Its Fama-French 5 + momentum alpha is −0.8 % a year (t = −0.55): the
+strategy is an expensive way to hold known factors. As written down in advance: *then just
+take the ETF.* → [`results/h2/`](results/h2/)
+
+| H2 criterion (registered in advance) | Result |
+|---|---|
+| H2a: IR vs S&P 500 above H1 | 0.01 vs 0.18, not accepted |
+| H2b: after tax above MSCI World **and** Deflated Sharpe ≥ 0.90 | +0.6 pp, but DSR 0.78, not accepted |
+| Kill: after tax better than QUAL | 11.4 % vs 13.3 %, **rejected** |
+| Kill: factor alpha t ≥ 2 | t = −0.55, **rejected** |
+| Kill: survivorship stress test | −8.4 %, **rejected** (criterion too harsh, see verdict) |
+
 ## Reproduce
 
 ```bash
@@ -143,7 +170,9 @@ echo SEC_USER_AGENT=Your Name your@email.com > .env    # required by the SEC fai
 python scripts/download_data.py                        # ~15 min: SEC XBRL facts, membership, prices
 python scripts/run_backtest.py --rebuild               # panel, grid search, OOS test -> results/
 python scripts/h2_factor_pretest.py                    # H2 factor pre-test on French data
-pytest                                                 # 18 tests, no network needed
+python scripts/download_data_h2.py                     # H2: 10-Q facts, LRGF, Fama-French factors
+python scripts/run_h2.py --rebuild                     # H2 backtest + all registered checks (~15 min)
+pytest                                                 # 32 tests, no network needed
 python scripts/live_signal.py                          # current portfolio -> paper_trading/
 ```
 
@@ -160,11 +189,14 @@ src/pitbt/
   sec.py                   SEC EDGAR XBRL download and extraction (with filing dates)
   fundamentals.py          point-in-time snapshots and FCF metrics
   prices.py                Yahoo prices, split reversal, EUR conversion
-  strategy.py              filters and ranking (pure functions)
+  strategy.py              H1 filters and ranking (pure functions)
+  h2.py                    H2: TTM from 10-Qs, signals, scores, sector cap, buffer
+  french.py                Kenneth French data (pre-test, factor regression)
   backtest.py              daily simulation: next-day execution, costs, FIFO tax lots
   metrics.py               CAGR, drawdown, Newey-West t-stat, block bootstrap
   pipeline.py              builds the signal panel and target portfolios
-scripts/                   download_data.py, run_backtest.py, live_signal.py, h2_factor_pretest.py
+scripts/                   H1: download_data.py, run_backtest.py, live_signal.py
+                           H2: h2_factor_pretest.py, download_data_h2.py, run_h2.py
 tests/                     look-ahead, tax, execution and split tests
 results/                   generated tables, figures, RESULTS.md
 docs/                      methodology, the archived look-ahead bug, pre-registrations
@@ -177,12 +209,18 @@ wachsender FCF je Aktie, geringe Verschuldung, Ranking nach FCF-Rendite) wurde m
 **Point-in-time-Daten der SEC** getestet. Parameter wurden nur auf 2012–2018 gewählt und auf
 2019–2026 einmalig geprüft, nach Transaktionskosten und **Abgeltungsteuer**.
 
-**Ergebnis:** +2,4 % p. a. gegenüber dem MSCI World außerhalb der Stichprobe, statistisch nicht
-signifikant (t = 1,00). Der S&P 500 allein brachte +2,0 %, es ist also vor allem eine Wette auf
+**Ergebnis:** +2,3 % p. a. gegenüber dem MSCI World außerhalb der Stichprobe, statistisch nicht
+signifikant (t = 0,98). Der S&P 500 allein brachte +2,0 %, es ist also vor allem eine Wette auf
 die USA. Nach Steuern schrumpft der Vorsprung über den Gesamtzeitraum auf ~0,8 % p. a., und die
 verbleibenden Verzerrungen (Survivorship) wirken nach oben. Ein erster Lauf zeigte +11 % p. a. Ursache war ein
 Look-ahead-Fehler durch rückwirkend split-bereinigte Kurse, den das Projekt dokumentiert und
 behebt.
+
+**H2** (Value + Qualität + Momentum mit Halte-Puffer) wurde vor jeder Codezeile vorab
+registriert. Ein Faktor-Vortest mit Kenneth-French-Daten war positiv. Der Einzelaktien-Test hat
+H2 aber nach den vorab festgelegten Kriterien **verworfen**: vor Steuern gleichauf mit dem
+S&P 500, nach Steuern schlechter als der Quality-ETF QUAL, kein Alpha nach Faktor-Regression.
+Fazit, wie vorab formuliert: dann einfach den ETF nehmen.
 
 ## References
 

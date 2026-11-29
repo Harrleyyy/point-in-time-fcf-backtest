@@ -13,6 +13,7 @@ import json
 import time
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import requests
 
@@ -191,6 +192,35 @@ def download_all_h2(ciks: list[int], client: SecClient, cache_dir: Path | None =
         if i % 100 == 0:
             print(f"  SEC (H2): {i}/{len(set(ciks))} companies")
     pd.concat([f for f in frames if len(f)], ignore_index=True).to_parquet(FACTS_H2_FILE, index=False)
+
+
+def normalize_share_scale(facts: pd.DataFrame) -> pd.DataFrame:
+    """Repair share counts reported in thousands or millions instead of units.
+
+    Some filings tag e.g. 351.8 (meaning 351.8 million) - PACCAR 2019, McDonald's from 2024.
+    A share fact that is off from the company's median share count by a factor of ~300 or
+    more is rescaled by the nearest power of 1,000. Companies that report in thousands
+    consistently are caught later by `fix_share_scale_with_price`.
+    """
+    f = facts.copy()
+    m = (f["concept"] == "shares") & (f["val"] > 0)
+    logv = np.log10(f.loc[m, "val"])
+    med = logv.groupby(f.loc[m, "cik"]).transform("median")
+    diff = med - logv
+    # only deviations of ~300x or more: stock splits (NVDA: 40:1 since 2021) must not trigger it
+    k = np.where(diff.abs() > 2.5, np.round(diff / 3), 0.0)
+    f.loc[m, "val"] = f.loc[m, "val"] * (1000.0 ** k)
+    return f
+
+
+def fix_share_scale_with_price(shares: pd.Series, price: pd.Series, floor: float = 2e8) -> pd.Series:
+    """No S&P 500 member was ever worth less than ~$200m. Below that, the share count is in
+    thousands (or millions): multiply by 1,000 until the implied market cap clears the floor."""
+    s = shares.astype(float).copy()
+    for _ in range(2):
+        low = (s * price < floor) & (s > 0)
+        s[low] = s[low] * 1000
+    return s
 
 
 def download_all(ciks: list[int], client: SecClient, cache_dir: Path | None = None) -> None:

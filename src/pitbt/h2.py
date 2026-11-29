@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 
 from .prices import split_factor
-from .sec import FLOW_CONCEPTS_H2, TAG_PRIORITY_H2
+from .sec import TAG_PRIORITY_H2, fix_share_scale_with_price
 
 DAY = pd.Timedelta(days=1)
 
@@ -153,6 +153,9 @@ THEMES = {
 def add_signals(df: pd.DataFrame, splits: pd.DataFrame, d: pd.Timestamp) -> pd.DataFrame:
     """df: one row per stock with fundamentals, `ticker`, as-traded `price` and `mom_12_1`."""
     s = df.copy()
+    for col in ("shares", "shares_prev"):
+        s[col] = fix_share_scale_with_price(s[col], s["price"])
+    s.loc[s["shares_prev"] <= 0, "shares_prev"] = np.nan
     s["shares_now"] = [
         sh * split_factor(splits, t, f, d) if pd.notna(sh) else np.nan
         for t, sh, f in zip(s["ticker"], s["shares"], s["shares_filed"])

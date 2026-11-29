@@ -3,14 +3,14 @@
   "n_configs_tested": 9,
   "oos_start": "2018-12-31",
   "oos_end": "2026-11-27",
-  "oos_excess_cagr_vs_msci_world": 0.02365537985071109,
+  "oos_excess_cagr_vs_msci_world": 0.02331833431074437,
   "oos_excess_cagr_95ci": [
-    -0.032714302625415345,
-    0.06910990277784944
+    -0.03288428142784992,
+    0.06888526402570486
   ],
-  "oos_t_stat_vs_msci_world": 0.9952725983019867,
-  "oos_t_stat_vs_universe_ew": 1.2398616849704067,
+  "oos_t_stat_vs_msci_world": 0.9796109222337134,
+  "oos_t_stat_vs_universe_ew": 1.2181362675426184,
   "t_hurdle_bonferroni": 2.7729212946086634,
-  "avg_one_way_turnover_per_rebalance": 0.30811198595484607,
+  "avg_one_way_turnover_per_rebalance": 0.30767234348753747,
   "avg_coverage_with_fundamentals_vs_members": 0.6601820592291707
 }

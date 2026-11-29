@@ -42,7 +42,7 @@ class Inputs:
             membership=universe.load_membership(),
             tmap=dict(zip(tmap["ticker"].map(norm), tmap["cik"])),
             info=pd.read_parquet(sec.CIK_INFO_FILE).set_index("cik"),
-            facts=pd.read_parquet(sec.FACTS_FILE),
+            facts=sec.normalize_share_scale(pd.read_parquet(sec.FACTS_FILE)),
             raw_prices=pd.read_parquet(RAW_PRICES_FILE).sort_index(),
             splits=pd.read_parquet(SPLITS_FILE),
         )
@@ -72,7 +72,10 @@ def panel_at(d: pd.Timestamp, x: Inputs, cfg: dict) -> tuple[pd.DataFrame, dict]
     snap = snapshot(x.facts, d, pit["filing_lag_days"], pit["max_staleness_days"])
     if snap.empty:
         return pd.DataFrame(), {}
-    df = df.merge(add_metrics(snap), on="cik", how="inner")
+    df = df.merge(snap, on="cik", how="inner")
+    for col in ("shares", "shares_prev"):
+        df[col] = sec.fix_share_scale_with_price(df[col], df["price"])
+    df = add_metrics(df)
     # share count from the 10-K, brought up to date for splits since it was filed
     # (otherwise a post-split price x pre-split shares makes a fresh splitter look cheap)
     df["shares_now"] = [

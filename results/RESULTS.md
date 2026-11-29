@@ -6,7 +6,7 @@ Chosen configuration (best in-sample information ratio of 9 tried): **`composite
 
 |                                   | Start      | CAGR   | Volatility   |   Sharpe (rf=0) | Max drawdown   | Excess CAGR   | Tracking error   |   Information ratio |   t-stat excess |
 |:----------------------------------|:-----------|:-------|:-------------|----------------:|:---------------|:--------------|:-----------------|--------------------:|----------------:|
-| Strategy (chosen config)          | 2018-12-31 | 17.1%  | 19.6%        |            0.91 | -39.4%         | +2.4%         | 9.6%             |                0.31 |            1    |
+| Strategy (chosen config)          | 2018-12-31 | 17.1%  | 19.6%        |            0.91 | -38.8%         | +2.3%         | 9.6%             |                0.3  |            0.98 |
 | Universe equal-weight (same data) | 2018-12-31 | 15.0%  | 16.7%        |            0.93 | -36.8%         | +0.3%         | 5.9%             |                0.1  |            0.31 |
 | MSCI World (URTH)                 | 2018-12-31 | 14.7%  | 14.4%        |            1.03 | -33.3%         |               |                  |                     |                 |
 | S&P 500 (SPY)                     | 2018-12-31 | 16.8%  | 15.3%        |            1.09 | -33.1%         | +2.0%         | 2.6%             |                0.73 |            1.97 |
@@ -17,7 +17,7 @@ Chosen configuration (best in-sample information ratio of 9 tried): **`composite
 
 |                                   | Start      | CAGR   | Volatility   |   Sharpe (rf=0) | Max drawdown   | Excess CAGR   | Tracking error   |   Information ratio |   t-stat excess |
 |:----------------------------------|:-----------|:-------|:-------------|----------------:|:---------------|:--------------|:-----------------|--------------------:|----------------:|
-| Strategy (chosen config)          | 2012-07-02 | 15.7%  | 13.0%        |            1.16 | -21.5%         | +4.8%         | 5.6%             |                0.88 |            2.12 |
+| Strategy (chosen config)          | 2012-07-02 | 15.7%  | 13.0%        |            1.16 | -21.5%         | +4.8%         | 5.7%             |                0.88 |            2.13 |
 | Universe equal-weight (same data) | 2012-07-02 | 14.7%  | 11.8%        |            1.19 | -19.4%         | +3.8%         | 3.9%             |                0.99 |            2.75 |
 | MSCI World (URTH)                 | 2012-07-02 | 10.9%  | 11.3%        |            0.9  | -21.5%         |               |                  |                     |                 |
 | S&P 500 (SPY)                     | 2012-07-02 | 13.8%  | 11.8%        |            1.12 | -18.2%         | +2.8%         | 3.5%             |                0.87 |            2.31 |
@@ -28,7 +28,7 @@ Chosen configuration (best in-sample information ratio of 9 tried): **`composite
 
 |                                   | Start      | CAGR   | Volatility   |   Sharpe (rf=0) | Max drawdown   | Excess CAGR   | Tracking error   |   Information ratio |   t-stat excess |
 |:----------------------------------|:-----------|:-------|:-------------|----------------:|:---------------|:--------------|:-----------------|--------------------:|----------------:|
-| Strategy (chosen config)          | 2012-07-02 | 16.5%  | 16.9%        |            0.98 | -39.4%         | +3.5%         | 8.1%             |                0.48 |            1.98 |
+| Strategy (chosen config)          | 2012-07-02 | 16.5%  | 16.9%        |            0.98 | -38.8%         | +3.5%         | 8.1%             |                0.48 |            1.97 |
 | Universe equal-weight (same data) | 2012-07-02 | 14.9%  | 14.7%        |            1.01 | -36.8%         | +1.9%         | 5.1%             |                0.41 |            1.65 |
 | MSCI World (URTH)                 | 2012-07-02 | 13.0%  | 13.1%        |            0.98 | -33.3%         |               |                  |                     |                 |
 | S&P 500 (SPY)                     | 2012-07-02 | 15.4%  | 13.8%        |            1.1  | -33.1%         | +2.4%         | 3.0%             |                0.79 |            3.02 |
@@ -39,29 +39,29 @@ Chosen configuration (best in-sample information ratio of 9 tried): **`composite
 
 | config                                    | IS excess CAGR   |   IS info ratio | OOS excess CAGR   |   OOS info ratio | chosen in-sample   |
 |:------------------------------------------|:-----------------|----------------:|:------------------|-----------------:|:-------------------|
-| fcf_yield|top30|nd/fcf<3 (pre-registered) | +3.1%            |            0.57 | +3.6%             |             0.32 |                    |
-| fcf_yield|top20|nd/fcf<2                  | +5.4%            |            0.84 | +2.4%             |             0.25 |                    |
-| composite|top20|nd/fcf<2                  | +3.7%            |            0.59 | -0.1%             |             0.1  |                    |
-| fcf_yield|top20|nd/fcf<4                  | +2.6%            |            0.45 | +4.1%             |             0.33 |                    |
-| composite|top20|nd/fcf<4                  | +3.1%            |            0.5  | +1.9%             |             0.24 |                    |
-| fcf_yield|top40|nd/fcf<2                  | +4.6%            |            0.83 | +2.2%             |             0.26 |                    |
-| composite|top40|nd/fcf<2                  | +4.8%            |            0.88 | +2.4%             |             0.31 | yes                |
-| fcf_yield|top40|nd/fcf<4                  | +3.0%            |            0.59 | +3.5%             |             0.33 |                    |
-| composite|top40|nd/fcf<4                  | +3.7%            |            0.69 | +3.8%             |             0.41 |                    |
+| fcf_yield|top30|nd/fcf<3 (pre-registered) | +3.2%            |            0.58 | +3.5%             |             0.32 |                    |
+| fcf_yield|top20|nd/fcf<2                  | +5.3%            |            0.8  | +2.1%             |             0.23 |                    |
+| composite|top20|nd/fcf<2                  | +4.0%            |            0.62 | -0.6%             |             0.07 |                    |
+| fcf_yield|top20|nd/fcf<4                  | +2.3%            |            0.42 | +3.4%             |             0.3  |                    |
+| composite|top20|nd/fcf<4                  | +3.0%            |            0.49 | +1.5%             |             0.21 |                    |
+| fcf_yield|top40|nd/fcf<2                  | +4.6%            |            0.83 | +2.0%             |             0.25 |                    |
+| composite|top40|nd/fcf<2                  | +4.8%            |            0.88 | +2.3%             |             0.3  | yes                |
+| fcf_yield|top40|nd/fcf<4                  | +3.1%            |            0.61 | +3.3%             |             0.32 |                    |
+| composite|top40|nd/fcf<4                  | +3.6%            |            0.67 | +3.3%             |             0.37 |                    |
 
 ## After German tax, after liquidation
 
 |                                  |   Final value (EUR, from 100k) | CAGR   |
 |:---------------------------------|-------------------------------:|:-------|
-| Strategy, pre-tax                |                        897,208 | 16.45% |
-| Strategy, after German tax       |                        544,357 | 12.48% |
+| Strategy, pre-tax                |                        897,362 | 16.46% |
+| Strategy, after German tax       |                        544,406 | 12.48% |
 | MSCI World ETF, pre-tax          |                        580,341 | 12.98% |
 | MSCI World ETF, after German tax |                        491,658 | 11.69% |
 
 ## Significance
 
-- OOS excess CAGR vs MSCI World: +2.37% (95% block-bootstrap CI -3.27% to +6.91%)
-- OOS Newey-West t-stat vs MSCI World: 1.00; vs equal-weight universe (pure selection effect): 1.24
+- OOS excess CAGR vs MSCI World: +2.33% (95% block-bootstrap CI -3.29% to +6.89%)
+- OOS Newey-West t-stat vs MSCI World: 0.98; vs equal-weight universe (pure selection effect): 1.22
 - Hurdle for 9 tried configurations (Bonferroni, 5%): t > 2.77; Harvey-Liu-Zhu rule of thumb: t > 3.0
 - Average one-way turnover per rebalance: 31%
 - Average share of index members with usable data: 66%

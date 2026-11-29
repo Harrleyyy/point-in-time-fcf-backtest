@@ -1,0 +1,87 @@
+{
+  "H2a": {
+    "ir_v1_vs_spy": 0.012887408651724578,
+    "ir_h1_vs_spy": 0.17721334067925837,
+    "diff_90ci": [
+      -0.39079114529028375,
+      0.15178640574778765
+    ],
+    "p_diff_positive": 0.2428,
+    "accepted": false,
+    "weak_evidence": true,
+    "months": 172
+  },
+  "H2b": {
+    "after_tax_cagr_v1": 0.12039642031519349,
+    "after_tax_cagr_urth": 0.1141247105791674,
+    "after_tax_excess": 0.006271709736026088,
+    "dsr": 0.7819147334823608,
+    "monthly_sr_v1": 0.09589388198468096,
+    "expected_max_sr_null": 0.03609838323571191,
+    "trial_monthly_srs": [
+      0.10781018930808113,
+      0.10825287604969099,
+      0.06779416017473687,
+      0.09170974065309459,
+      0.08138907680802508,
+      0.11720154603983629,
+      0.13714089716724887,
+      0.1083520110770908,
+      0.12940836648949886,
+      0.09589388198468096,
+      0.13597676525484248,
+      0.10132663027993193
+    ],
+    "accepted": false
+  },
+  "kill1_qual": {
+    "from": "2013-07-18",
+    "after_tax_cagr_v1": 0.11414218187202385,
+    "after_tax_cagr_qual": 0.13310804510783725,
+    "rejects": true
+  },
+  "kill2_factor_alpha": {
+    "alpha_monthly": -0.0006463747436280724,
+    "alpha_annual": -0.007756496923536869,
+    "alpha_t": -0.5500587778695649,
+    "rejects": true,
+    "loadings": {
+      "Mkt-RF": 1.017,
+      "SMB": 0.239,
+      "HML": 0.098,
+      "RMW": 0.315,
+      "CMA": 0.209,
+      "Mom": 0.033
+    }
+  },
+  "kill3_survivorship": {
+    "n_sims": 1000,
+    "median_after_tax_cagr": 0.029773431650078508,
+    "median_after_tax_excess_vs_urth": -0.08435127892908889,
+    "p5_p95_excess": [
+      -0.09892907665279507,
+      -0.07065761353656981
+    ],
+    "share_sims_beating_urth": 0.0,
+    "rejects": true,
+    "seconds": 99
+  },
+  "after_tax_cagr": {
+    "V1": 0.12039642031519349,
+    "V2": 0.13439811071822727,
+    "V3": 0.12037126144671828,
+    "H1 (chosen)": 0.12484359935525768,
+    "MSCI World (URTH)": 0.1141247105791674,
+    "S&P 500 (SPY)": 0.13884470666257842
+  },
+  "diagnostics": {
+    "avg_stocks_per_signal": 335.26666666666665,
+    "share_without_gross_profitability": 0.29906542056074764,
+    "share_excluded_v1_missing_theme": 0.04179897974885328,
+    "avg_missing_share": 0.16115419668594455,
+    "avg_one_way_turnover_v1": 0.39197611006864785,
+    "avg_one_way_turnover_v3": 0.2916922917997977,
+    "taxes_paid_v1": 97418.58258303758
+  },
+  "verdict": "rejected"
+}
