@@ -1,0 +1,16 @@
+{
+  "chosen_config": "fcf_yield|top20|nd/fcf<2",
+  "n_configs_tested": 9,
+  "oos_start": "2018-12-31",
+  "oos_end": "2026-11-27",
+  "oos_excess_cagr_vs_msci_world": 0.11166822554846556,
+  "oos_excess_cagr_95ci": [
+    0.02053610380281258,
+    0.18277701720849454
+  ],
+  "oos_t_stat_vs_msci_world": 2.6487007905883573,
+  "oos_t_stat_vs_universe_ew": 3.2116119206893576,
+  "t_hurdle_bonferroni": 2.7729212946086634,
+  "avg_one_way_turnover_per_rebalance": 0.25667542550159456,
+  "avg_coverage_with_fundamentals_vs_members": 0.6601820592291707
+}

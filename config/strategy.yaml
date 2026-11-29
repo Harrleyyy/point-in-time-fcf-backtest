@@ -1,0 +1,49 @@
+# Pre-registered strategy definition.
+# Everything here was fixed BEFORE looking at out-of-sample results.
+# Changing anything after seeing OOS results invalidates the OOS test (document it in CHANGELOG if you do).
+
+period:
+  start: "2012-06-30"          # MSCI World ETF (URTH) starts 2012-01; XBRL data is reliable from ~2010
+  in_sample_end: "2018-12-31"  # parameters may only be chosen using data up to here
+  end: null                    # null = latest available data
+
+universe:
+  index: "sp500"               # point-in-time S&P 500 membership (fja05680/sp500)
+
+point_in_time:
+  filing_lag_days: 1           # a filing is usable from the trading day AFTER its EDGAR "filed" date
+  max_staleness_days: 550      # ignore fundamentals whose fiscal year ended more than ~18 months ago
+  execution_lag_days: 1        # trade at the close of the next trading day after the signal date
+
+rebalance:
+  frequency: "Q"               # quarter-end signal dates
+
+filters:                       # quality filters: a stock must pass ALL of them
+  min_fcf_after_sbc: 0         # free cash flow minus stock-based compensation must be positive
+  max_net_debt_to_fcf: 3.0     # (debt - cash) / FCF; negative net debt always passes
+  min_fcf_per_share_growth: 0  # year-over-year growth of FCF per share (dilution counts against you)
+
+ranking:
+  method: "fcf_yield"          # "fcf_yield" or "composite" (rank-average of FCF yield and FCF/share growth)
+  top_n: 30                    # equal-weighted
+
+costs:
+  trade_cost_bps: 10           # commission + half-spread + slippage per side, in basis points
+
+tax:                           # simplified German Abgeltungsteuer (see docs/METHODOLOGY.md)
+  rate: 0.26375                # 25% + 5.5% solidarity surcharge, no church tax
+  etf_partial_exemption: 0.30  # Teilfreistellung for equity ETFs (benchmark only)
+
+# Parameter grid explored on the IN-SAMPLE period only. The number of configurations
+# is reported, because every extra try raises the bar for statistical significance.
+grid:
+  top_n: [20, 40]
+  max_net_debt_to_fcf: [2.0, 4.0]
+  method: ["fcf_yield", "composite"]
+
+benchmarks:
+  msci_world: "URTH"           # iShares MSCI World ETF (USD), primary benchmark
+  sp500: "SPY"
+  sp500_equal_weight: "RSP"    # real ETF: has no survivorship bias, unlike our reconstructed universe
+  quality_factor: "QUAL"       # iShares MSCI USA Quality Factor: the cheap "rules in an ETF" alternative
+fx: "EURUSD=X"                 # results are reported in EUR for a German investor
