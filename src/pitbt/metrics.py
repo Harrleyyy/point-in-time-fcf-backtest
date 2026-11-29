@@ -77,6 +77,65 @@ def bootstrap_excess_cagr(r: pd.Series, rb: pd.Series, n_boot: int = 5000, block
     return float(np.percentile(res, 2.5)), float(np.percentile(res, 97.5))
 
 
+def information_ratio(excess: np.ndarray) -> float:
+    excess = np.asarray(excess, dtype=float)
+    return float(excess.mean() / excess.std(ddof=1) * np.sqrt(12))
+
+
+def bootstrap_ir_diff(ex_a: pd.Series, ex_b: pd.Series, n_boot: int = 5000, block: int = 12, seed: int = 0,
+                      ci: float = 0.90) -> tuple[float, float, float]:
+    """CI and P(diff > 0) of IR(a) - IR(b), moving-block bootstrap on paired monthly excess returns."""
+    x = pd.concat([ex_a, ex_b], axis=1).dropna().to_numpy()
+    n = len(x)
+    rng = np.random.default_rng(seed)
+    k = int(np.ceil(n / block))
+    d = np.empty(n_boot)
+    for i in range(n_boot):
+        idx = np.concatenate([np.arange(s, s + block) for s in rng.integers(0, n - block + 1, k)])[:n]
+        s = x[idx]
+        d[i] = information_ratio(s[:, 0]) - information_ratio(s[:, 1])
+    tail = (1 - ci) / 2 * 100
+    return float(np.percentile(d, tail)), float(np.percentile(d, 100 - tail)), float((d > 0).mean())
+
+
+def deflated_sharpe(excess: pd.Series, trial_sharpes: list[float], n_trials: int) -> tuple[float, float, float]:
+    """Deflated Sharpe Ratio (Bailey & Lopez de Prado, 2014).
+
+    excess: monthly returns of the selected strategy (here: excess over the benchmark).
+    trial_sharpes: monthly (non-annualised) Sharpe ratios of all reproducible trials.
+    Returns (DSR probability, observed monthly SR, expected max SR under the null).
+    """
+    x = np.asarray(excess, dtype=float)
+    t = len(x)
+    sr = x.mean() / x.std(ddof=1)
+    g3 = float(stats.skew(x))
+    g4 = float(stats.kurtosis(x, fisher=False))
+    emc = 0.5772156649015329
+    sd = float(np.std(trial_sharpes, ddof=1))
+    sr0 = sd * ((1 - emc) * stats.norm.ppf(1 - 1 / n_trials) + emc * stats.norm.ppf(1 - 1 / (n_trials * np.e)))
+    z = (sr - sr0) * np.sqrt(t - 1) / np.sqrt(1 - g3 * sr + (g4 - 1) / 4 * sr**2)
+    return float(stats.norm.cdf(z)), float(sr), float(sr0)
+
+
+def ols_newey_west(y: pd.Series, X: pd.DataFrame, lags: int = 3) -> pd.DataFrame:
+    """OLS with an intercept; Newey-West (Bartlett) standard errors. Returns coef, t per regressor."""
+    df = pd.concat([y.rename("y"), X], axis=1).dropna()
+    yv = df["y"].to_numpy()
+    xv = np.column_stack([np.ones(len(df)), df[X.columns].to_numpy()])
+    beta, *_ = np.linalg.lstsq(xv, yv, rcond=None)
+    u = yv - xv @ beta
+    xu = xv * u[:, None]
+    s = xu.T @ xu
+    for lag in range(1, lags + 1):
+        w = 1 - lag / (lags + 1)
+        g = xu[lag:].T @ xu[:-lag]
+        s += w * (g + g.T)
+    inv = np.linalg.inv(xv.T @ xv)
+    se = np.sqrt(np.diag(inv @ s @ inv))
+    names = ["alpha"] + list(X.columns)
+    return pd.DataFrame({"coef": beta, "t": beta / se}, index=names)
+
+
 def harvey_hurdle(n_trials: int) -> float:
     """Bonferroni-style t-hurdle for n_trials tested configurations (two-sided, 5%).
     Harvey, Liu & Zhu (2016) argue new factors should clear t > 3 in any case."""

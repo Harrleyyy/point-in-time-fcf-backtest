@@ -137,6 +137,62 @@ def extract_facts(companyfacts: dict) -> pd.DataFrame:
     return df[annual_flow | instant].reset_index(drop=True)
 
 
+# ---------------------------------------------------------------------------------------
+# H2: quarterly data (10-K and 10-Q), more concepts, all durations
+# ---------------------------------------------------------------------------------------
+CONCEPTS_H2: dict[str, list[str]] = {
+    **CONCEPTS,
+    "ebit": ["OperatingIncomeLoss"],
+    "gross_profit": ["GrossProfit"],
+    "cogs": ["CostOfRevenue", "CostOfGoodsAndServicesSold", "CostOfGoodsSold"],
+    "assets": ["Assets"],
+}
+FLOW_CONCEPTS_H2 = FLOW_CONCEPTS | {"ebit", "gross_profit", "cogs"}
+TAG_TO_CONCEPT_H2 = {tag: c for c, tags in CONCEPTS_H2.items() for tag in tags}
+TAG_PRIORITY_H2 = {tag: i for tags in CONCEPTS_H2.values() for i, tag in enumerate(tags)}
+FACTS_H2_FILE = PROCESSED / "fundamentals_h2_long.parquet"
+
+
+def extract_facts_h2(companyfacts: dict) -> pd.DataFrame:
+    """Like extract_facts, but keeps 10-Q filings and every duration (quarters, year-to-date)."""
+    cik = int(companyfacts["cik"])
+    usgaap = companyfacts.get("facts", {}).get("us-gaap", {})
+    rows = []
+    for tag, concept in TAG_TO_CONCEPT_H2.items():
+        node = usgaap.get(tag)
+        if not node:
+            continue
+        unit = "shares" if concept == "shares" else "USD"
+        for f in node.get("units", {}).get(unit, []):
+            form = f.get("form", "")
+            if not (form.startswith("10-K") or form.startswith("10-Q")):
+                continue
+            rows.append((cik, concept, tag, f.get("start"), f["end"], float(f["val"]), f["filed"], form))
+    cols = ["cik", "concept", "tag", "start", "end", "val", "filed", "form"]
+    df = pd.DataFrame(rows, columns=cols)
+    for col in ("start", "end", "filed"):
+        df[col] = pd.to_datetime(df[col])
+    is_flow = df["concept"].isin(FLOW_CONCEPTS_H2)
+    keep = (is_flow & df["start"].notna()) | (~is_flow & df["start"].isna())
+    return df[keep].drop_duplicates(["concept", "tag", "start", "end", "filed", "val"]).reset_index(drop=True)
+
+
+def download_all_h2(ciks: list[int], client: SecClient, cache_dir: Path | None = None) -> None:
+    cache_dir = cache_dir or RAW / "sec_h2"
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    frames = []
+    for i, cik in enumerate(sorted(set(ciks)), 1):
+        part = cache_dir / f"{cik}.parquet"
+        if not part.exists():
+            facts = client.get_json(FACTS_URL.format(cik=cik))
+            df = extract_facts_h2(facts) if facts else extract_facts_h2({"cik": cik, "facts": {}})
+            df.to_parquet(part, index=False)
+        frames.append(pd.read_parquet(part))
+        if i % 100 == 0:
+            print(f"  SEC (H2): {i}/{len(set(ciks))} companies")
+    pd.concat([f for f in frames if len(f)], ignore_index=True).to_parquet(FACTS_H2_FILE, index=False)
+
+
 def download_all(ciks: list[int], client: SecClient, cache_dir: Path | None = None) -> None:
     """Download company facts + submissions (for the SIC industry code) for all CIKs."""
     cache_dir = cache_dir or RAW / "sec"

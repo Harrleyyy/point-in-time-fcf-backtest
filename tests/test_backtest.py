@@ -70,6 +70,28 @@ def test_select_applies_filters_and_ranks_by_fcf_yield():
     assert select(m, Params(top_n=5, max_net_debt_to_fcf=3)) == ["CHEAP", "PRICEY"]
 
 
+def test_ols_newey_west_recovers_alpha_and_beta():
+    from pitbt.metrics import ols_newey_west
+
+    rng = np.random.default_rng(3)
+    x = pd.Series(rng.normal(0, 0.04, 2000))
+    y = 0.002 + 1.2 * x + rng.normal(0, 0.01, 2000)
+    res = ols_newey_west(y, x.to_frame("mkt"))
+    assert res.loc["alpha", "coef"] == pytest.approx(0.002, abs=0.0006)
+    assert res.loc["mkt", "coef"] == pytest.approx(1.2, abs=0.02)
+    assert res.loc["alpha", "t"] > 5
+
+
+def test_deflated_sharpe_penalises_many_trials():
+    from pitbt.metrics import deflated_sharpe
+
+    rng = np.random.default_rng(4)
+    ex = pd.Series(rng.normal(0.004, 0.02, 180))
+    few, _, _ = deflated_sharpe(ex, [0.0, 0.05, 0.1], n_trials=3)
+    many, _, _ = deflated_sharpe(ex, [0.0, 0.05, 0.1], n_trials=100)
+    assert 0 <= many < few <= 1
+
+
 def test_t_stat_and_hurdle():
     rng = np.random.default_rng(1)
     assert abs(t_stat(pd.Series(rng.normal(0, 0.02, 600)))) < 3

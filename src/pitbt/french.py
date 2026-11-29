@@ -35,6 +35,20 @@ FILES = {
 }
 
 
+REGRESSION_FILES = {
+    "ff5": "F-F_Research_Data_5_Factors_2x3_CSV.zip",
+    "mom": "F-F_Momentum_Factor_CSV.zip",
+}
+
+
+def load_ff5_mom() -> pd.DataFrame:
+    """US monthly factors (decimal): Mkt-RF, SMB, HML, RMW, CMA, RF, Mom."""
+    ff5 = parse_first_monthly_block(download(REGRESSION_FILES["ff5"]))
+    mom = parse_first_monthly_block(download(REGRESSION_FILES["mom"]))
+    mom.columns = ["Mom"]
+    return ff5.join(mom, how="inner")
+
+
 def parse_first_monthly_block(text: str) -> pd.DataFrame:
     """Parse the first block of YYYYMM rows. Returns decimal returns (not percent)."""
     lines = text.splitlines()

@@ -46,4 +46,5 @@ benchmarks:
   sp500: "SPY"
   sp500_equal_weight: "RSP"    # real ETF: has no survivorship bias, unlike our reconstructed universe
   quality_factor: "QUAL"       # iShares MSCI USA Quality Factor: the cheap "rules in an ETF" alternative
+  multifactor: "LRGF"          # iShares U.S. Equity Factor ETF (H2 benchmark)
 fx: "EURUSD=X"                 # results are reported in EUR for a German investor
