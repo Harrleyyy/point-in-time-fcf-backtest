@@ -2,6 +2,24 @@
 
 [![tests](https://github.com/Harrleyyy/point-in-time-fcf-backtest/actions/workflows/tests.yml/badge.svg)](https://github.com/Harrleyyy/point-in-time-fcf-backtest/actions/workflows/tests.yml)
 
+## TL;DR
+
+* **Question:** can rules-based stock selection on fundamentals beat the MSCI World for a German
+  investor, after trading costs and taxes?
+* **Answer:** no. Two hypotheses were tested. **H1** (free cash flow) beats the index by
+  +2.3 % a year out-of-sample, but not significantly (t = 0.98), and mostly as a bet on the US.
+  **H2** (value + quality + momentum) was **pre-registered** before any code existed and is
+  **rejected** by its own criteria: no alpha after a factor regression, worse than a cheap ETF
+  after tax.
+* **Three data bugs found and documented:** retroactively split-adjusted prices (+11 % fake
+  excess return), share counts reported in thousands or millions, and a flaw in the first fix
+  for the latter. Each was found by inspecting signals, not results, and each has a test.
+* **Methods:** point-in-time SEC EDGAR data with filing dates, out-of-sample testing, FIFO tax
+  lots with German Abgeltungsteuer, Newey-West t-stats, block bootstrap, Deflated Sharpe Ratio,
+  Fama-French regression, survivorship stress test. Python, 32 tests, CI.
+
+---
+
 A rules-based stock selection strategy (positive free cash flow after stock-based compensation,
 growing FCF per share, low leverage, ranked by FCF yield) backtested on **point-in-time SEC
 EDGAR data**, with **in-sample / out-of-sample separation**, **trading costs**, **German
@@ -89,7 +107,7 @@ Some XBRL filings report share counts in millions or thousands instead of units 
 up to a million times too small and the stock looks absurdly cheap: FCF yields of 105,186 in
 the H2 signal panel. The fix (`sec.normalize_share_scale`, `sec.fix_share_scale_with_price`,
 with tests) rescales share counts that are ~300× or more off the company's own median, and
-those implying a market cap below $200m, impossible for an S&P 500 member. The first version of
+those implying a market cap below $200m, implausibly small for an S&P 500 member. The first version of
 the fix was itself wrong: it treated NVIDIA's legitimate 40:1 stock splits as a unit error. A
 test now covers that case. H1 changed only slightly (+2.4 % → +2.3 % out-of-sample); the pre-fix outputs are archived in
 [`docs/bug_share_scale/`](docs/bug_share_scale/). Lesson: always look at the extremes of

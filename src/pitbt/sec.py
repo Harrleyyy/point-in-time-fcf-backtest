@@ -214,8 +214,9 @@ def normalize_share_scale(facts: pd.DataFrame) -> pd.DataFrame:
 
 
 def fix_share_scale_with_price(shares: pd.Series, price: pd.Series, floor: float = 2e8) -> pd.Series:
-    """No S&P 500 member was ever worth less than ~$200m. Below that, the share count is in
-    thousands (or millions): multiply by 1,000 until the implied market cap clears the floor."""
+    """An implied market cap below ~$200m is implausibly small for an S&P 500 member, so the
+    share count is assumed to be in thousands (or millions): multiply by 1,000 until the
+    implied market cap clears the floor. (Heuristic, not verified against historical index data.)"""
     s = shares.astype(float).copy()
     for _ in range(2):
         low = (s * price < floor) & (s > 0)
